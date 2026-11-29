@@ -1,0 +1,53 @@
+{
+  "next_id": 9,
+  "products": [
+    {
+      "id": 1,
+      "product_name": "Espresso",
+      "product_type": "coffee",
+      "unit_price": 250
+    },
+    {
+      "id": 2,
+      "product_name": "Latte",
+      "product_type": "coffee",
+      "unit_price": 320
+    },
+    {
+      "id": 3,
+      "product_name": "Green Tea",
+      "product_type": "tea",
+      "unit_price": 180
+    },
+    {
+      "id": 4,
+      "product_name": "Cola",
+      "product_type": "drink",
+      "unit_price": 200
+    },
+    {
+      "id": 5,
+      "product_name": "Croissant",
+      "product_type": "food",
+      "unit_price": 320
+    },
+    {
+      "id": 6,
+      "product_name": "Bibigon",
+      "product_type": "drink",
+      "unit_price": 250
+    },
+    {
+      "id": 7,
+      "product_name": "Cappuccino",
+      "product_type": "coffee",
+      "unit_price": 250
+    },
+    {
+      "id": 8,
+      "product_name": "Cappuccino",
+      "product_type": "coffee",
+      "unit_price": 250
+    }
+  ]
+}

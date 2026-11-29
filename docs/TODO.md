@@ -1,0 +1,1 @@
+Add ids to products, error codes such as invalidId and duplicateId, matching cases in toString function
