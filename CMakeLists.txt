@@ -6,8 +6,6 @@ set(CMAKE_CXX_STANDARD 23)
 add_executable(unirestaurant main.cpp
         DataAccess/DataManager.cpp
         DataAccess/DataManager.h
-        DataAccess/DataInitializer.cpp
-        DataAccess/DataInitializer.h
         Product/Product.cpp
         Product/Product.h
         Money/Money.h
@@ -15,4 +13,6 @@ add_executable(unirestaurant main.cpp
         Product/ProductRepository.h
         DataAccess/DataSeeder.cpp
         DataAccess/DataSeeder.h
+        Product/Table.cpp
+        Product/Table.h
 )

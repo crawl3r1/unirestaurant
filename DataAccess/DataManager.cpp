@@ -1,6 +1,8 @@
 #include "DataManager.h"
 #include <fstream>
 
+#include "../Product/Table.h"
+
 std::expected<uint64_t, ProductError> DataManager::addProduct(ProductType type, std::string name, uint64_t priceCents) {
     // Try or_else for unexpected
     auto p = Product::create(m_nextId, type, std::move(name), priceCents);
@@ -11,13 +13,30 @@ std::expected<uint64_t, ProductError> DataManager::addProduct(ProductType type, 
     return m_nextId++;
 }
 
-const Product *DataManager::findById(uint64_t id) const {
-    auto it = std::ranges::find(m_products, id, &Product::id);
+std::expected<uint64_t, TableError> DataManager::addTable(uint64_t id, std::string name) {
+    // auto table = Table::createTable();
+}
+
+/*
+ * TODO: Create collection class to avoid repetitive behaviour and make sure that we dont need to write exactly same functions for different types
+ * That means that Table, Product, Order classes are eventually going to have the same parameters, such as ids, names, addition and remove functions, find by id, etc.
+ */
+const Product *DataManager::findProductById(uint64_t id) const {
+    const auto it = std::ranges::find(m_products, id, &Product::id);
     return it != m_products.end() ? &*it : nullptr;
 }
 
-bool DataManager::remove(uint64_t id) {
+const Table * DataManager::findTableById(uint64_t id) const {
+    const auto it = std::ranges::find(m_tables, id, &Table::getId);
+    return it != m_tables.end() ? &*it : nullptr;
+}
+
+bool DataManager::removeProduct(uint64_t id) {
     return std::erase_if(m_products, [id](const Product &p) { return p.id() == id; });
+}
+
+bool DataManager::removeTable(uint64_t id) {
+    return std::erase_if(m_tables, [id](const Table &t) { return t.getId() == id; });
 }
 
 std::expected<void, ProductError> DataManager::load(const std::string &filename) {
