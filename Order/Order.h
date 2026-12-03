@@ -5,10 +5,10 @@
 #include "../vendor/json.hpp"
 
 /*
- * Order is a collection of data.
+ * Order is a collection of data, so we treat it exactly like Collection.
  * It needs to understand which table is currently opened, thus contain tableId inside of it.
  * The order needs to contain all the order items, which should have following fields inherited from Product class:
- * [id, type, name, unit price] and it all got from JSON.
+ * [id, quantity, unit price]
  *
  */
 

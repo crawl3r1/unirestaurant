@@ -4,5 +4,5 @@
 
 class DataSeeder {
 public:
-    [[nodiscard]] std::expected<void, DataError> seed(DataManager &dm);
+    [[nodiscard]] static std::expected<void, DataError> seed(DataManager &dm);
 };

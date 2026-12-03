@@ -1,6 +1,7 @@
 #include "DataManager.h"
 #include <fstream>
 
+#include "../Order/Order.h"
 #include "../Table/Table.h"
 
 /*
@@ -49,6 +50,29 @@ namespace {
     }
 }
 
+
+std::expected<uint64_t, DataError> DataManager::placeOrder(uint64_t tableId, const std::vector<OrderLine> &lines) {
+    if (!tables.findById(tableId))
+        return std::unexpected(DataError::NotFound);
+
+    std::vector<OrderItem> items;
+    for (const auto &line: lines) {
+        const Product *p = products.findById(line.productId);
+        if (!p)
+            return std::unexpected(DataError::NotFound);
+        items.push_back(
+            {
+                .productId = p->id(),
+                .quantity = line.quantity,
+                .unitPrice = p->unitPrice()
+            });
+    }
+
+    return orders.add([&](uint64_t id) {
+        return Order::create(id, tableId, OrderStatus::Open, items);
+    });
+}
+
 std::expected<void, DataError> DataManager::load(const std::string &filename) {
     std::ifstream in(filename);
     if (!in.is_open())
@@ -62,9 +86,11 @@ std::expected<void, DataError> DataManager::load(const std::string &filename) {
 
     Collection<Product> newProducts;
     Collection<Table> newTables;
+    Collection<Order> newOrders;
 
     if (auto r = sectionFromJson(root, "products", newProducts); !r) return r;
     if (auto r = sectionFromJson(root, "tables", newTables); !r) return r;
+    if (auto r = sectionFromJson(root, "orders", newOrders); !r) return r;
 
     products = std::move(newProducts);
     tables = std::move(newTables);
@@ -75,6 +101,7 @@ std::expected<void, DataError> DataManager::save(const std::string &filename) co
     json root;
     root["products"] = sectionToJson(products);
     root["tables"] = sectionToJson(tables);
+    root["orders"] = sectionToJson(orders);
 
     std::ofstream out(filename);
     if (!out.is_open()) {

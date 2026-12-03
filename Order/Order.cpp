@@ -23,11 +23,11 @@ namespace {
         };
     }
 
-    json itemToJson(const OrderItem &i) {
+    json itemToJson(const OrderItem &item) {
         return {
-            {"product_id", i.productId},
-            {"quantity", i.quantity},
-            {"unit_price", i.unitPrice}
+            {"product_id", item.productId},
+            {"quantity", item.quantity},
+            {"unit_price", item.unitPrice}
         };
     }
 }
