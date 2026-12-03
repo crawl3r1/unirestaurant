@@ -15,7 +15,7 @@ int main() {
             return 1;
         }
     } else {
-        if (auto r = dataSeeder.seedDefaults(dataManager); !r) {
+        if (auto r = dataSeeder.seed(dataManager); !r) {
             std::cerr << "Failed to seed data: " << toString(r.error()) << '\n';
         }
         if (auto r = dataManager.save(file); !r) {
@@ -23,27 +23,14 @@ int main() {
         }
     }
 
-    std::string name;
-    uint64_t price;
-    int typeChoice;
+    // Items creation
+    auto productId = dataManager.products.add([](uint64_t id) {
+        return Product::create(id, ProductType::Coffee, "Espresso", 250);
+    });
 
-    std::cout << "Type [1: Food | 2: Drink | 3: Coffee | 4: Tea] \n";
-    std::cout << "Enter variant: ";
-    std::cin >> typeChoice;
-
-    std::cout << "Product name: ";
-    std::cin >> std::ws;
-    std::getline(std::cin, name);
-
-    std::cout << "Price in cents: ";
-    std::cin >> price;
-
-    auto type = static_cast<ProductType>(typeChoice);
-    if (auto r = dataManager.addProduct(type, name, price); !r) {
-        std::cerr << toString(r.error()) << '\n';
-    } else {
-        std::cout << "Added product with id: " << *r << '\n';
-    }
+    auto tableId = dataManager.tables.add([](uint64_t id) {
+       return Table::create(id, 4, "Table 1");
+    });
 
     // Save
     if (auto r = dataManager.save(file); !r) {
@@ -52,11 +39,6 @@ int main() {
     }
 
     // Read
-    for (const Product &product: dataManager.products()) {
-        std::cout << product.name() << " - $";
-        Money::printPrice(product.unitPrice());
-        std::cout << "\n";
-    }
 
     return 0;
 }

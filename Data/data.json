@@ -1,53 +1,68 @@
 {
-  "next_id": 9,
-  "products": [
-    {
-      "id": 1,
-      "product_name": "Espresso",
-      "product_type": "coffee",
-      "unit_price": 250
-    },
-    {
-      "id": 2,
-      "product_name": "Latte",
-      "product_type": "coffee",
-      "unit_price": 320
-    },
-    {
-      "id": 3,
-      "product_name": "Green Tea",
-      "product_type": "tea",
-      "unit_price": 180
-    },
-    {
-      "id": 4,
-      "product_name": "Cola",
-      "product_type": "drink",
-      "unit_price": 200
-    },
-    {
-      "id": 5,
-      "product_name": "Croissant",
-      "product_type": "food",
-      "unit_price": 320
-    },
-    {
-      "id": 6,
-      "product_name": "Bibigon",
-      "product_type": "drink",
-      "unit_price": 250
-    },
-    {
-      "id": 7,
-      "product_name": "Cappuccino",
-      "product_type": "coffee",
-      "unit_price": 250
-    },
-    {
-      "id": 8,
-      "product_name": "Cappuccino",
-      "product_type": "coffee",
-      "unit_price": 250
-    }
-  ]
+  "products": {
+    "items": [
+      {
+        "id": 1,
+        "product_name": "Espresso",
+        "product_type": "coffee",
+        "unit_price": 250
+      },
+      {
+        "id": 2,
+        "product_name": "Latte",
+        "product_type": "coffee",
+        "unit_price": 320
+      },
+      {
+        "id": 3,
+        "product_name": "Green Tea",
+        "product_type": "tea",
+        "unit_price": 180
+      },
+      {
+        "id": 4,
+        "product_name": "Cola",
+        "product_type": "drink",
+        "unit_price": 200
+      },
+      {
+        "id": 5,
+        "product_name": "Croissant",
+        "product_type": "food",
+        "unit_price": 320
+      },
+      {
+        "id": 6,
+        "product_name": "Espresso",
+        "product_type": "coffee",
+        "unit_price": 250
+      }
+    ],
+    "next_id": 7
+  },
+  "tables": {
+    "items": [
+      {
+        "id": 1,
+        "name": "Table 1",
+        "seats": 2
+      },
+      {
+        "id": 2,
+        "name": "Table 2",
+        "seats": 1
+      },
+      {
+        "id": 3,
+        "name": "Table 3",
+        "seats": 2
+      },
+      {
+        "id": 4,
+        "name": "Table 1",
+        "seats": 4
+      }
+    ],
+    "next_id": 5
+  }
 }

@@ -15,4 +15,6 @@ add_executable(unirestaurant main.cpp
         DataAccess/DataSeeder.h
         Product/Table.cpp
         Product/Table.h
+        DataAccess/Collection.h
+        DataAccess/DataError.h
 )

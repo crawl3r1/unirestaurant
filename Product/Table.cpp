@@ -1,68 +1,48 @@
 #include "Table.h"
 
-std::expected<Table, TableError> Table::openTable() {
+std::expected<Table, DataError> Table::openTable() {
 }
 
-std::expected<Table, TableError> Table::closeTable() {
+std::expected<Table, DataError> Table::closeTable() {
 }
 
-std::expected<Table, TableError> Table::createTable(uint64_t id, const std::string &name) {
-    if (id == 0) {
-        return std::unexpected(TableError::InvalidId);
-    }
-    if (name.empty()) {
-        return std::unexpected(TableError::EmptyName);
-    }
-    return Table(id, name);
+std::expected<Table, DataError> Table::create(uint64_t id, uint16_t seats, const std::string &name) {
+    if (id == 0)
+        return std::unexpected(DataError::InvalidId);
+    if (seats == 0)
+        return std::unexpected(DataError::InvalidSeats);
+    if (name.empty())
+        return std::unexpected(DataError::EmptyName);
+
+    return Table(id, seats, name);
 }
 
-std::expected<bool, TableError> Table::deleteTable(uint64_t id, json &j) {
-    if (!j.is_object()) {
-        return std::unexpected(TableError::WrongType);
-    }
-    if (id == 0) {
-        return std::unexpected(TableError::InvalidId);
-    }
+std::expected<Table, DataError> Table::fromJson(const json &j) {
+    if (!j.is_object())
+        return std::unexpected(DataError::WrongType);
 
-    /*
-     * This whole finding and deleting part is probably should be removed later,
-     * but we will stick with this version for some time till we establish working DataManager's delete and find functions.
-     */
-    auto &arr = j["tables"];
-    const auto it = std::ranges::find_if(arr, [id](const json &t) {
-        return t.contains("id") && t["id"] == id;
-    });
-    if (it != arr.end()) {
-        return std::unexpected(TableError::ParseFailed);
-    }
+    for (const char *key: {"id", "seats", "name"})
+        if (!j.contains(key))
+            return std::unexpected(DataError::MissingKey);
 
-    return true;
+    if (!j["id"].is_number_unsigned() || !j["seats"].is_number_unsigned() || !j["name"].is_string())
+        return std::unexpected(DataError::WrongType);
+
+    uint64_t seats = j["seats"].get<uint64_t>();
+    if (seats > UINT16_MAX)
+        return std::unexpected(DataError::InvalidSeats);
+
+    return create(
+        j["id"].get<uint64_t>(),
+        j["seats"].get<uint16_t>(),
+        j["name"].get<std::string>()
+    );
 }
 
 json Table::toJson() const {
     return json{
         {"id", m_id},
+        {"seats", m_seats},
         {"name", m_name}
     };
-}
-
-std::expected<Table, TableError> Table::fromJson(const json &j) {
-    if (!j.is_object()) {
-        return std::unexpected(TableError::WrongType);
-    }
-    for (const char *key: {"id", "name"}) {
-        if (!j.contains(key)) {
-            return std::unexpected(TableError::MissingKey);
-        }
-    }
-
-    if (!j["id"].is_number_unsigned() ||
-        !j["name"].is_string()) {
-        return std::unexpected(TableError::WrongType);
-    }
-
-    return createTable(
-        j["id"].get<uint64_t>(),
-        j["name"].get<std::string>()
-    );
 }

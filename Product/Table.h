@@ -3,53 +3,16 @@
 #include <expected>
 #include <string>
 
+#include "../DataAccess/DataError.h"
 #include "../vendor/json.hpp"
 
 using json = nlohmann::json;
-
-/*
- * We need to understand which exact errors may occur here.
- * invalidId & duplicateId for sure
- * emptyName
- * missingKey
- * FileOpenFailed,
- * FileWriteFailed,
- * ParseFailed,
- * NotInitialized
- *
- * Most likely in the future: TableOpenFailed, TableCloseFailed, TableCreationFailed
- */
-enum class TableError {
-    InvalidId,
-    DuplicateId,
-    EmptyName,
-    MissingKey,
-    WrongType,
-    FileOpenFailed,
-    FileWriteFailed,
-    ParseFailed,
-    NotInitialized
-};
-
-constexpr std::string_view toString(TableError e) {
-    switch (e) {
-        case TableError::InvalidId: return "invalid id";
-        case TableError::DuplicateId: return "id is duplicated";
-        case TableError::EmptyName: return "product_name is empty";
-        case TableError::MissingKey: return "required key missing";
-        case TableError::WrongType: return "value has the wrong type";
-        case TableError::FileOpenFailed: return "cannot open file";
-        case TableError::FileWriteFailed: return "write failed";
-        case TableError::ParseFailed: return "invalid JSON";
-        case TableError::NotInitialized: return "not initialized";
-    }
-    return "unknown error";
-}
 
 class Table {
 private:
     uint64_t m_id = 0;
     std::string m_name;
+    uint16_t m_seats = 0;
 
 public:
     /*
@@ -76,18 +39,18 @@ public:
      * toJson [done]
      * --- Just returns json object with all the columns and private members that we have in the class.
      */
-    std::expected<Table, TableError> openTable();
-    std::expected<Table, TableError> closeTable();
-    static std::expected<Table, TableError> createTable(uint64_t id, const std::string &name);
-    static std::expected<bool, TableError> deleteTable(uint64_t id, json& j);
+    std::expected<Table, DataError> openTable();
+    std::expected<Table, DataError> closeTable();
+    static std::expected<Table, DataError> create(uint64_t id, uint16_t seats, const std::string &name);
 
     [[nodiscard]] json toJson() const;
-    [[nodiscard]] static std::expected<Table, TableError> fromJson(const json &j);
+    [[nodiscard]] static std::expected<Table, DataError> fromJson(const json &j);
 
-    [[nodiscard]] uint64_t getId() const { return m_id; }
-    [[nodiscard]] const std::string &getName() const { return m_name; }
+    [[nodiscard]] uint64_t id() const { return m_id; }
+    [[nodiscard]] uint16_t seats() const { return m_seats; }
+    [[nodiscard]] const std::string &name() const { return m_name; }
 
 private:
-    Table(uint64_t id, std::string name) : m_id(id), m_name(std::move(name)) {
+    Table(uint64_t id, uint16_t seats, std::string name) : m_id(id), m_name(std::move(name)), m_seats(seats) {
     };
 };
