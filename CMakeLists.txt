@@ -13,8 +13,10 @@ add_executable(unirestaurant main.cpp
         Product/ProductRepository.h
         DataAccess/DataSeeder.cpp
         DataAccess/DataSeeder.h
-        Product/Table.cpp
-        Product/Table.h
+        Table/Table.cpp
+        Table/Table.h
         DataAccess/Collection.h
         DataAccess/DataError.h
+        Order/Order.cpp
+        Order/Order.h
 )

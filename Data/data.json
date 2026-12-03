@@ -36,9 +36,15 @@
         "product_name": "Espresso",
         "product_type": "coffee",
         "unit_price": 250
+      },
+      {
+        "id": 7,
+        "product_name": "Espresso",
+        "product_type": "coffee",
+        "unit_price": 250
       }
     ],
-    "next_id": 7
+    "next_id": 8
   },
   "tables": {
     "items": [
@@ -61,8 +67,13 @@
         "id": 4,
         "name": "Table 1",
         "seats": 4
+      },
+      {
+        "id": 5,
+        "name": "Table 1",
+        "seats": 4
       }
     ],
-    "next_id": 5
+    "next_id": 6
   }
 }

@@ -9,6 +9,10 @@ enum class DataError {
     EmptyName,
     InvalidPrice,
     InvalidSeats,
+    InvalidQuantity,
+    EmptyOrder,
+    InvalidStatus,
+    InvalidTransition,
     MissingKey,
     WrongType,
     FileOpenFailed,
@@ -25,6 +29,10 @@ constexpr std::string_view toString(DataError e) {
         case DataError::EmptyName: return "name is empty";
         case DataError::InvalidPrice: return "price is invalid";
         case DataError::InvalidSeats: return "invalid seats";
+        case DataError::InvalidQuantity: return "invalid quantity";
+        case DataError::EmptyOrder: return "empty order";
+        case DataError::InvalidStatus: return "invalid status";
+        case DataError::InvalidTransition: return "invalid transition";
         case DataError::MissingKey: return "required key missing";
         case DataError::WrongType: return "value has the wrong type";
         case DataError::FileOpenFailed: return "cannot open file";

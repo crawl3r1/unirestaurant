@@ -1,5 +1,11 @@
 #include "Table.h"
 
+/*
+ * So what is going to happen, is we need to open a table, and this table needs to show which orders it has inside of it.
+ * For this we need to access orders column in json, find all data using current tableId, and display every order item it has.
+ * It means that we need to initially write Order class with some seeded data, to make sure that we understand what we are doing.
+ */
+
 std::expected<Table, DataError> Table::openTable() {
 }
 

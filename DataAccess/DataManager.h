@@ -5,7 +5,7 @@
 
 #include "Collection.h"
 #include "../Product/Product.h"
-#include "../Product/Table.h"
+#include "../Table/Table.h"
 #include "DataError.h"
 
 class DataManager {

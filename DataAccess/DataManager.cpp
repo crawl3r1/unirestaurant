@@ -1,7 +1,7 @@
 #include "DataManager.h"
 #include <fstream>
 
-#include "../Product/Table.h"
+#include "../Table/Table.h"
 
 /*
  * TODO: Create collection class to avoid repetitive behaviour and make sure that we dont need to write exactly same functions for different types
