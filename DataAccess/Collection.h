@@ -24,9 +24,24 @@ public:
         return m_nextId++;
     }
 
-    const T *findById(uint64_t id) const {
+    [[nodiscard]] const T* findById(uint64_t id) const {
         auto it = std::ranges::find(m_items, id, &T::id);
         return it != m_items.end() ? &*it : nullptr;
+    }
+
+    [[nodiscard]] T* findById(uint64_t id) {
+        auto it = std::ranges::find(m_items, id, &T::id);
+        return it != m_items.end() ? &*it : nullptr;
+    }
+
+    template<typename Pred>
+    [[nodiscard]] std::vector<const T *> findAll(Pred &&pred) const {
+        std::vector<const T *> result;
+        for (const T &item: m_items) {
+            if (pred(item))
+                result.push_back(&item);
+            return result;
+        }
     }
 
     bool remove(uint64_t id) {

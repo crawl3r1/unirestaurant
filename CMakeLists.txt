@@ -19,4 +19,6 @@ add_executable(unirestaurant main.cpp
         DataAccess/DataError.h
         Order/Order.cpp
         Order/Order.h
+        Interface/PosApp.cpp
+        Interface/PosApp.h
 )

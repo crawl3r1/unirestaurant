@@ -56,6 +56,8 @@ public:
     [[nodiscard]] static std::expected<Order, DataError> fromJson(const json &j);
     [[nodiscard]] json toJson() const;
 
+    [[nodiscard]] std::expected<void, DataError> addItem(uint64_t productId, uint32_t quantity, uint64_t unitPrice);
+
     [[nodiscard]] std::expected<void, DataError> pay();
     [[nodiscard]] std::expected<void, DataError> cancel();
 

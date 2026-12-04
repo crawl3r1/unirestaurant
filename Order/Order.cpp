@@ -90,6 +90,24 @@ json Order::toJson() const {
     };
 }
 
+std::expected<void, DataError> Order::addItem(uint64_t productId, uint32_t quantity, uint64_t unitPrice) {
+    if (m_status != OrderStatus::Open)
+        return std::unexpected(DataError::InvalidTransition);
+    if (productId == 0)
+        return std::unexpected(DataError::InvalidId);
+    if (quantity == 0)
+        return std::unexpected(DataError::InvalidQuantity);
+
+    for (auto &item: m_items) {
+        if (item.productId == productId && item.unitPrice == unitPrice) {
+            item.quantity += quantity;
+            return {};
+        }
+    }
+    m_items.push_back({productId, quantity, unitPrice});
+    return {};
+}
+
 uint64_t Order::total() const {
     uint64_t sum = 0;
     for (const auto &item: m_items)

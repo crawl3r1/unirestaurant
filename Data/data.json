@@ -5,21 +5,67 @@
         "id": 1,
         "items": [
           {
+            "product_id": 5,
+            "quantity": 2,
+            "unit_price": 320
+          },
+          {
+            "product_id": 3,
+            "quantity": 4,
+            "unit_price": 180
+          },
+          {
             "product_id": 1,
-            "quantity": 1,
+            "quantity": 3,
             "unit_price": 250
           },
           {
-            "product_id": 6,
+            "product_id": 9,
             "quantity": 1,
-            "unit_price": 250
+            "unit_price": 800
+          }
+        ],
+        "status": "cancelled",
+        "table_id": 1
+      },
+      {
+        "id": 2,
+        "items": [
+          {
+            "product_id": 5,
+            "quantity": 2,
+            "unit_price": 320
+          }
+        ],
+        "status": "open",
+        "table_id": 1
+      },
+      {
+        "id": 3,
+        "items": [
+          {
+            "product_id": 4,
+            "quantity": 2,
+            "unit_price": 200
+          }
+        ],
+        "status": "open",
+        "table_id": 1
+      },
+      {
+        "id": 4,
+        "items": [
+          {
+            "product_id": 3,
+            "quantity": 2,
+            "unit_price": 180
           }
         ],
         "status": "open",
         "table_id": 1
       }
     ],
-    "next_id": 2
+    "next_id": 5
   },
   "products": {
     "items": [
@@ -58,9 +104,69 @@
         "product_name": "Espresso",
         "product_type": "coffee",
         "unit_price": 250
+      },
+      {
+        "id": 7,
+        "product_name": "Espresso",
+        "product_type": "coffee",
+        "unit_price": 250
+      },
+      {
+        "id": 8,
+        "product_name": "Espresso",
+        "product_type": "coffee",
+        "unit_price": 250
+      },
+      {
+        "id": 9,
+        "product_name": "Burger",
+        "product_type": "food",
+        "unit_price": 800
+      },
+      {
+        "id": 10,
+        "product_name": "Burger",
+        "product_type": "food",
+        "unit_price": 800
+      },
+      {
+        "id": 11,
+        "product_name": "Burger",
+        "product_type": "food",
+        "unit_price": 800
+      },
+      {
+        "id": 12,
+        "product_name": "Burger",
+        "product_type": "food",
+        "unit_price": 800
+      },
+      {
+        "id": 13,
+        "product_name": "Burger",
+        "product_type": "food",
+        "unit_price": 800
+      },
+      {
+        "id": 14,
+        "product_name": "Burger",
+        "product_type": "food",
+        "unit_price": 800
+      },
+      {
+        "id": 15,
+        "product_name": "Burger",
+        "product_type": "food",
+        "unit_price": 800
+      },
+      {
+        "id": 16,
+        "product_name": "Banana",
+        "product_type": "coffee",
+        "unit_price": 900
       }
     ],
-    "next_id": 7
+    "next_id": 17
   },
   "tables": {
     "items": [
@@ -83,8 +189,23 @@
         "id": 4,
         "name": "Table 1",
         "seats": 4
+      },
+      {
+        "id": 5,
+        "name": "Table 1",
+        "seats": 4
+      },
+      {
+        "id": 6,
+        "name": "Table 1",
+        "seats": 4
+      },
+      {
+        "id": 7,
+        "name": "Table 1",
+        "seats": 4
       }
     ],
-    "next_id": 5
+    "next_id": 8
   }
 }

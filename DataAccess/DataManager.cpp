@@ -73,6 +73,108 @@ std::expected<uint64_t, DataError> DataManager::placeOrder(uint64_t tableId, con
     });
 }
 
+std::vector<const Order *> DataManager::openOrders() const {
+    return orders.findAll([](const Order &o) {
+        return o.status() == OrderStatus::Open;
+    });
+}
+
+std::vector<const Order *> DataManager::ordersForTable(uint64_t tableId) const {
+    return orders.findAll([=](const Order &o) {
+        return o.tableId() == tableId;
+    });
+}
+
+const Order *DataManager::openOrderForTable(uint64_t tableId) const {
+    auto found = orders.findAll([=](const Order &o) {
+        return o.tableId() == tableId && o.status() == OrderStatus::Open;
+    });
+    return found.empty() ? nullptr : found.front();
+}
+
+std::expected<TableSummary, DataError> DataManager::tableSummary(uint64_t tableId) const {
+    if (!tables.findById(tableId))
+        return std::unexpected(DataError::NotFound);
+
+    TableSummary summary;
+    summary.tableId = tableId;
+
+    for (const Order *order: ordersForTable(tableId)) {
+        if (order->status() != OrderStatus::Open)
+            continue;
+
+        for (const OrderItem &item: order->items()) {
+            const Product *product = products.findById(item.productId);
+            const uint64_t lineTotal = static_cast<uint64_t>(item.quantity) * item.unitPrice;
+
+            summary.lines.push_back({
+                order->id(),
+                product ? product->name() : "(deleted product)",
+                item.quantity,
+                item.unitPrice,
+                lineTotal
+            });
+            summary.total += lineTotal;
+        }
+    }
+    return summary;
+}
+
+std::expected<uint64_t, DataError> DataManager::addToTable(uint64_t tableId, const std::vector<OrderLine> &lines) {
+    if (!tables.findById(tableId))
+        return std::unexpected(DataError::NotFound);
+    if (lines.empty())
+        return std::unexpected(DataError::EmptyOrder);
+
+    // Validation
+    std::vector<OrderItem> items;
+    for (const auto &line: lines) {
+        if (line.quantity == 0)
+            return std::unexpected(DataError::InvalidQuantity);
+        const Product *product = products.findById(line.productId);
+        if (!product)
+            return std::unexpected(DataError::NotFound);
+        items.push_back({product->id(), line.quantity, product->unitPrice()});
+    }
+
+    uint64_t existingId = 0;
+    if (const Order *open = openOrderForTable(tableId))
+        existingId = open->id();
+
+    if (existingId != 0) {
+        Order *order = orders.findById(existingId);
+        for (const auto &item: items)
+            if (auto r = order->addItem(item.productId, item.quantity, item.unitPrice); !r)
+                return std::unexpected(r.error());
+        return existingId;
+    }
+
+    return orders.add([&](uint64_t id) {
+        return Order::create(id, tableId, OrderStatus::Open, items);
+    });
+}
+
+std::expected<void, DataError> DataManager::payTable(uint64_t tableId) {
+    const Order *open = openOrderForTable(tableId);
+    if (!open)
+        return std::unexpected(DataError::NotFound);
+    return orders.findById(open->id())->pay();
+}
+
+std::expected<void, DataError> DataManager::cancelTable(uint64_t tableId) {
+    const Order *open = openOrderForTable(tableId);
+    if (!open)
+        return std::unexpected(DataError::NotFound);
+    return orders.findById(open->id())->cancel();
+}
+
+std::expected<uint64_t, DataError> DataManager::addProduct(ProductType type, const std::string &name,
+    uint64_t priceCents) {
+    return products.add([&](uint64_t id) {
+        return Product::create(id, type, name, priceCents);
+    });
+}
+
 std::expected<void, DataError> DataManager::load(const std::string &filename) {
     std::ifstream in(filename);
     if (!in.is_open())
@@ -94,6 +196,7 @@ std::expected<void, DataError> DataManager::load(const std::string &filename) {
 
     products = std::move(newProducts);
     tables = std::move(newTables);
+    orders = std::move(newOrders);
     return {};
 }
 
