@@ -80,41 +80,48 @@ std::vector<const Order *> DataManager::openOrders() const {
 }
 
 std::vector<const Order *> DataManager::ordersForTable(uint64_t tableId) const {
-    return orders.findAll([=](const Order &o) {
-        return o.tableId() == tableId;
-    });
+    std::vector<const Order*> result;
+    for (const Order& o : orders.all()) {
+        if (o.tableId() == tableId)
+            result.push_back(&o);
+    }
+    return result;
 }
 
 const Order *DataManager::openOrderForTable(uint64_t tableId) const {
-    auto found = orders.findAll([=](const Order &o) {
-        return o.tableId() == tableId && o.status() == OrderStatus::Open;
-    });
-    return found.empty() ? nullptr : found.front();
+    for (const Order& o : orders.all()) {
+        if (o.tableId() == tableId && o.status() == OrderStatus::Open)
+            return &o;
+    }
+    return nullptr;
 }
 
 std::expected<TableSummary, DataError> DataManager::tableSummary(uint64_t tableId) const {
-    if (!tables.findById(tableId))
+    if (tables.findById(tableId) == nullptr)
         return std::unexpected(DataError::NotFound);
 
     TableSummary summary;
     summary.tableId = tableId;
 
-    for (const Order *order: ordersForTable(tableId)) {
-        if (order->status() != OrderStatus::Open)
+    for (const Order& o : orders.all()) {
+        if (o.tableId() != tableId || o.status() != OrderStatus::Open)
             continue;
 
-        for (const OrderItem &item: order->items()) {
-            const Product *product = products.findById(item.productId);
-            const uint64_t lineTotal = static_cast<uint64_t>(item.quantity) * item.unitPrice;
+        for (const OrderItem& item : o.items()) {
+            TableLine line;
+            line.orderId = o.id();
+            line.quantity = item.quantity;
+            line.unitPrice = item.unitPrice;
+            line.lineTotal = static_cast<uint64_t>(item.quantity) * item.unitPrice;
 
-            summary.lines.push_back({
-                order->id(),
-                product ? product->name() : "(deleted product)",
-                item.quantity,
-                item.unitPrice,
-                lineTotal
-            });
-            summary.total += lineTotal;
+            const Product* p = products.findById(item.productId);
+            if (p != nullptr)
+                line.productName = p->name();
+            else
+                line.productName = "(deleted product)";
+
+            summary.lines.push_back(line);
+            summary.total += line.lineTotal;
         }
     }
     return summary;
