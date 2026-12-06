@@ -10,45 +10,45 @@
  */
 using json = nlohmann::json;
 
-namespace {
-    template<typename T>
-    json sectionToJson(const Collection<T> &collection) {
-        json items = json::array();
-        for (const auto &item: collection.all()) {
-            items.push_back(item.toJson());
-        }
-        return {{"next_id", collection.nextId()}, {"items", std::move(items)}};
-    }
-
-    template<typename T>
-    std::expected<void, DataError> sectionFromJson(const json &root, const char *key, Collection<T> &out) {
-        if (!root.contains(key)) {
-            return std::unexpected(DataError::MissingKey);
-        }
-
-        const json &section = root[key];
-        if (!section.is_object() || !section.contains("items")) {
-            return std::unexpected(DataError::MissingKey);
-        }
-        if (!section["items"].is_array()) {
-            return std::unexpected(DataError::WrongType);
-        }
-
-        std::vector<T> items;
-        for (const auto &j: section["items"]) {
-            auto item = T::fromJson(j);
-            if (!item)
-                return std::unexpected(item.error());
-            items.push_back(std::move(*item));
-        }
-
-        uint64_t savedNext = 1;
-        if (section.contains("next_id") && section["next_id"].is_number_unsigned())
-            savedNext = section["next_id"].get<uint64_t>();
-
-        return out.restore(std::move(items), savedNext);
-    }
-}
+// namespace {
+//     template<typename T>
+//     json sectionToJson(const Collection<T> &collection) {
+//         json items = json::array();
+//         for (const auto &item: collection.all()) {
+//             items.push_back(item.toJson());
+//         }
+//         return {{"next_id", collection.nextId()}, {"items", std::move(items)}};
+//     }
+//
+//     template<typename T>
+//     std::expected<void, DataError> sectionFromJson(const json &root, const char *key, Collection<T> &out) {
+//         if (!root.contains(key)) {
+//             return std::unexpected(DataError::MissingKey);
+//         }
+//
+//         const json &section = root[key];
+//         if (!section.is_object() || !section.contains("items")) {
+//             return std::unexpected(DataError::MissingKey);
+//         }
+//         if (!section["items"].is_array()) {
+//             return std::unexpected(DataError::WrongType);
+//         }
+//
+//         std::vector<T> items;
+//         for (const auto &j: section["items"]) {
+//             auto item = T::fromJson(j);
+//             if (!item)
+//                 return std::unexpected(item.error());
+//             items.push_back(std::move(*item));
+//         }
+//
+//         uint64_t savedNext = 1;
+//         if (section.contains("next_id") && section["next_id"].is_number_unsigned())
+//             savedNext = section["next_id"].get<uint64_t>();
+//
+//         return out.restore(std::move(items), savedNext);
+//     }
+// }
 
 
 std::expected<uint64_t, DataError> DataManager::placeOrder(uint64_t tableId, const std::vector<OrderLine> &lines) {
@@ -80,8 +80,8 @@ std::vector<const Order *> DataManager::openOrders() const {
 }
 
 std::vector<const Order *> DataManager::ordersForTable(uint64_t tableId) const {
-    std::vector<const Order*> result;
-    for (const Order& o : orders.all()) {
+    std::vector<const Order *> result;
+    for (const Order &o: orders.all()) {
         if (o.tableId() == tableId)
             result.push_back(&o);
     }
@@ -89,7 +89,7 @@ std::vector<const Order *> DataManager::ordersForTable(uint64_t tableId) const {
 }
 
 const Order *DataManager::openOrderForTable(uint64_t tableId) const {
-    for (const Order& o : orders.all()) {
+    for (const Order &o: orders.all()) {
         if (o.tableId() == tableId && o.status() == OrderStatus::Open)
             return &o;
     }
@@ -103,18 +103,18 @@ std::expected<TableSummary, DataError> DataManager::tableSummary(uint64_t tableI
     TableSummary summary;
     summary.tableId = tableId;
 
-    for (const Order& o : orders.all()) {
+    for (const Order &o: orders.all()) {
         if (o.tableId() != tableId || o.status() != OrderStatus::Open)
             continue;
 
-        for (const OrderItem& item : o.items()) {
+        for (const OrderItem &item: o.items()) {
             TableLine line;
             line.orderId = o.id();
             line.quantity = item.quantity;
             line.unitPrice = item.unitPrice;
             line.lineTotal = static_cast<uint64_t>(item.quantity) * item.unitPrice;
 
-            const Product* p = products.findById(item.productId);
+            const Product *p = products.findById(item.productId);
             if (p != nullptr)
                 line.productName = p->name();
             else
@@ -176,52 +176,8 @@ std::expected<void, DataError> DataManager::cancelTable(uint64_t tableId) {
 }
 
 std::expected<uint64_t, DataError> DataManager::addProduct(ProductType type, const std::string &name,
-    uint64_t priceCents) {
+                                                           uint64_t priceCents) {
     return products.add([&](uint64_t id) {
         return Product::create(id, type, name, priceCents);
     });
-}
-
-std::expected<void, DataError> DataManager::load(const std::string &filename) {
-    std::ifstream in(filename);
-    if (!in.is_open())
-        return std::unexpected(DataError::FileOpenFailed);
-
-    json root = json::parse(in, nullptr, false);
-    if (root.is_discarded())
-        return std::unexpected(DataError::ParseFailed);
-    if (!root.is_object())
-        return std::unexpected(DataError::WrongType);
-
-    Collection<Product> newProducts;
-    Collection<Table> newTables;
-    Collection<Order> newOrders;
-
-    if (auto r = sectionFromJson(root, "products", newProducts); !r) return r;
-    if (auto r = sectionFromJson(root, "tables", newTables); !r) return r;
-    if (auto r = sectionFromJson(root, "orders", newOrders); !r) return r;
-
-    products = std::move(newProducts);
-    tables = std::move(newTables);
-    orders = std::move(newOrders);
-    return {};
-}
-
-std::expected<void, DataError> DataManager::save(const std::string &filename) const {
-    json root;
-    root["products"] = sectionToJson(products);
-    root["tables"] = sectionToJson(tables);
-    root["orders"] = sectionToJson(orders);
-
-    std::ofstream out(filename);
-    if (!out.is_open()) {
-        return std::unexpected(DataError::FileOpenFailed);
-    }
-
-    out << root.dump(2);
-    out.flush();
-
-    if (!out)
-        return std::unexpected(DataError::FileWriteFailed);
-    return {};
 }

@@ -77,8 +77,8 @@ int PosApp::run() {
 
 
 bool PosApp::initialize() {
-    if (std::filesystem::exists(m_file)) {
-        auto result = m_dm.load(m_file);
+    if (m_storage->exists()) {
+        auto result = m_storage->load(m_dm);
         if (!result) {
             std::cout << "Load failed: " << toString(result.error()) << "\n";
             return false;
@@ -92,16 +92,15 @@ bool PosApp::initialize() {
         return false;
     }
 
-    auto saved = m_dm.save(m_file);
+    auto saved = m_storage->save(m_dm);
     if (!saved) {
         std::cout << "Save failed: " << toString(saved.error()) << "\n";
         return false;
     }
     return true;
 }
-
 void PosApp::persist() {
-    auto result = m_dm.save(m_file);
+    auto result = m_storage->save(m_dm);
     if (!result)
         std::cout << "could not save: " << toString(result.error()) << "\n";
 }

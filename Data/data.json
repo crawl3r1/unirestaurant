@@ -1,7 +1,32 @@
 {
   "orders": {
-    "items": [],
-    "next_id": 1
+    "items": [
+      {
+        "id": 1,
+        "items": [
+          {
+            "product_id": 3,
+            "quantity": 1,
+            "unit_price": 180
+          }
+        ],
+        "status": "paid",
+        "table_id": 1
+      },
+      {
+        "id": 2,
+        "items": [
+          {
+            "product_id": 1,
+            "quantity": 1,
+            "unit_price": 250
+          }
+        ],
+        "status": "open",
+        "table_id": 1
+      }
+    ],
+    "next_id": 3
   },
   "products": {
     "items": [

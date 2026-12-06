@@ -21,4 +21,7 @@ add_executable(unirestaurant main.cpp
         Order/Order.h
         Interface/PosApp.cpp
         Interface/PosApp.h
+        DataAccess/IStorage.h
+        DataAccess/JsonStorage.h
+        DataAccess/JsonStorage.cpp
 )
